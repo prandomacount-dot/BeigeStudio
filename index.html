@@ -1525,11 +1525,13 @@
       updateReachEstimator();
     });
 // ==================== UPDATED BEIGESTUDIO AUTH LOGIC ====================
+// ==================== UPDATED BEIGESTUDIO AUTH LOGIC ====================
 
-const GOOGLE_CLIENT_ID = '1006157984326-7f3lonr4k8usq33u856n5ge1tdtvoe99.apps.googleusercontent.com'; // *** REPLACE THIS WITH YOUR CLIENT ID ***
+const GOOGLE_CLIENT_ID = '1006157984326-7f3lonr4k8usq33u856n5ge1tdtvoe99.apps.googleusercontent.com';
 let authMode = 'login';
 let studioUsers = JSON.parse(localStorage.getItem('bs_users') || '[]');
 let currentUser = JSON.parse(localStorage.getItem('bs_current_user') || 'null');
+let pendingActionAfterLogin = null;
 
 // 1. OPEN AUTH MODAL (Unified for all users)
 function openAuthModal(mode = 'login') {
@@ -1550,16 +1552,12 @@ function closeAuthModal() {
 function switchAuthMode(mode) {
   authMode = mode;
   const isSignup = mode === 'signup';
-  
-  // Hide/Show Studio Name group (still useful to capture if they ARE a creator)
+
   document.getElementById('studioNameGroup').classList.toggle('hidden', !isSignup);
-  
-  // Update Titles & Buttons to be universal
   document.getElementById('authModalTitle').textContent = isSignup ? 'Join BeigeStudio' : 'Sign in to BeigeStudio';
   document.getElementById('authModalSub').textContent = 'Access playtests, cast your spotlight vote, and manage game builds.';
   document.getElementById('authSubmitBtn').textContent = isSignup ? 'Create Account →' : 'Sign In →';
-  
-  // Update Tab Styling
+
   document.getElementById('tabLoginBtn').className = isSignup
     ? 'rounded-lg py-1.5 font-mono text-xs font-semibold text-espressoLight transition hover:text-espresso'
     : 'rounded-lg bg-espresso py-1.5 font-mono text-xs font-semibold text-beigeBg transition';
@@ -1573,7 +1571,6 @@ function handleAuthSubmit(e) {
   e.preventDefault();
   const email = document.getElementById('authEmailInput').value.trim().toLowerCase();
   const password = document.getElementById('authPasswordInput').value;
-  // Fallback for studio name if not provided
   const studio = document.getElementById('authStudioInput').value.trim() || email.split('@')[0];
   const errEl = document.getElementById('authErrorMsg');
 
@@ -1583,13 +1580,11 @@ function handleAuthSubmit(e) {
       errEl.classList.remove('hidden');
       return;
     }
-    // All signed-up users are 'creators' by default in this storage structure
     const newUser = { email, password, studio, provider: 'email' };
     studioUsers.push(newUser);
     localStorage.setItem('bs_users', JSON.stringify(studioUsers));
     currentUser = newUser;
   } else {
-    // Basic credential check against stored creators
     const found = studioUsers.find(u => u.email === email && u.password === password);
     if (!found) {
       errEl.textContent = 'Invalid email or password. Need an account? Click Sign Up.';
@@ -1609,7 +1604,6 @@ function handleLogout() {
   if (window.google) google.accounts.id.disableAutoSelect();
   closeDashboardModal();
   updateAuthUI();
-  // Optional: Redirect to home or show toast
   if (typeof showToast === 'function') showToast('Signed out successfully.');
 }
 
@@ -1617,36 +1611,32 @@ function handleLogout() {
 function updateAuthUI() {
   const navBtn = document.getElementById('navAuthBtn');
   const navLabel = document.getElementById('navAuthLabel');
-  
-  // Hero section buttons
-  const exploreBtn = document.querySelector('a[href="#discover"]');
-  const submitBtnHero = document.querySelector('button[onclick="openSubmitModal()"]');
+  const exploreBtn = document.querySelector('a[href="#discover"], a[data-gated-explore="true"]');
 
   if (currentUser) {
-    // USER LOGGED IN
     if (navLabel) navLabel.textContent = currentUser.studio;
     if (navBtn) navBtn.onclick = () => openDashboardModal();
-    
-    // Wire up Hero buttons to their intended destinations
-    if (exploreBtn) {
-      exploreBtn.removeAttribute('onclick'); // Remove the login trigger
-      exploreBtn.setAttribute('href', '#discover'); // Set actual anchor
-      exploreBtn.className = exploreBtn.className.replace('cursor-pointer', ''); // Restore normal link appearance if needed
-    }
-    if (submitBtnHero) submitBtnHero.onclick = () => openSubmitModal();
 
+    if (exploreBtn) {
+      exploreBtn.removeAttribute('onclick');
+      exploreBtn.setAttribute('href', '#discover');
+      exploreBtn.removeAttribute('data-gated-explore');
+    }
   } else {
-    // USER LOGGED OUT
     if (navLabel) navLabel.textContent = 'Account Login';
     if (navBtn) navBtn.onclick = () => openAuthModal('login');
-    
-    // Wire up Hero buttons to open the login modal instead
+
     if (exploreBtn) {
-      exploreBtn.setAttribute('href', 'javascript:void(0)'); // Prevent default anchor jump
-      exploreBtn.onclick = () => openAuthModal('login');
-      exploreBtn.className += ' cursor-pointer'; // Ensure pointer cursor is visible
+      exploreBtn.setAttribute('data-gated-explore', 'true');
+      exploreBtn.setAttribute('href', 'javascript:void(0)');
+      exploreBtn.onclick = (e) => {
+        e.preventDefault();
+        pendingActionAfterLogin = () => {
+          document.getElementById('discover')?.scrollIntoView({ behavior: 'smooth' });
+        };
+        openAuthModal('login');
+      };
     }
-    if (submitBtnHero) submitBtnHero.onclick = () => openAuthModal('login');
   }
 }
 
@@ -1656,11 +1646,9 @@ function openDashboardModal() {
   document.getElementById('dashStudioTitle').textContent = `${currentUser.studio} — Dashboard`;
   document.getElementById('dashUserEmail').textContent = currentUser.email;
 
-  // Games section still filters based on the user's email
   const allSaved = JSON.parse(localStorage.getItem('bs_games') || '[]');
   const myGames = allSaved.filter(g => g.ownerEmail === currentUser.email);
 
-  // Update stats (will be 0 for pure playtesters)
   const totalVotes = myGames.reduce((sum, g) => sum + (Number(g.votes) || 0), 0);
   const totalTesters = myGames.reduce((sum, g) => sum + (Number(g.testers) || 0), 0);
   const totalFeedback = myGames.reduce((sum, g) => sum + (Array.isArray(g.feedback) ? g.feedback.length : 0), 0);
@@ -1703,7 +1691,7 @@ function closeDashboardModal() {
   modal.classList.remove('flex');
 }
 
-// 7. GOOGLE SIGN-IN INTEGRATION (Simplified Flow)
+// 7. GOOGLE SIGN-IN INTEGRATION
 function decodeGoogleJwt(token) {
   const base64Url = token.split('.')[1];
   const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -1716,7 +1704,6 @@ function handleGoogleCredentialResponse(response) {
   const email = profile.email.toLowerCase();
   const studio = profile.name || email.split('@')[0];
 
-  // Check if user already exists
   let existing = studioUsers.find(u => u.email === email);
   if (!existing) {
     existing = { email, studio, picture: profile.picture || null, provider: 'google' };
@@ -1724,7 +1711,6 @@ function handleGoogleCredentialResponse(response) {
     localStorage.setItem('bs_users', JSON.stringify(studioUsers));
   }
 
-  // Set the current user based on existing or newly created
   currentUser = { email: existing.email, studio: existing.studio, picture: profile.picture || null };
   completeLoginFlow();
 }
@@ -1734,17 +1720,38 @@ function completeLoginFlow() {
   localStorage.setItem('bs_current_user', JSON.stringify(currentUser));
   closeAuthModal();
   updateAuthUI();
-  
-  // Custom Welcome Toast
+
   if (typeof showToast === 'function') showToast(`Welcome back, ${currentUser.studio}!`);
-  
-  // Decide where to send them next based on context (e.g., if they were trying to submit)
-  // For now, always open dashboard
-  openDashboardModal();
+
+  if (typeof pendingActionAfterLogin === 'function') {
+    const nextAction = pendingActionAfterLogin;
+    pendingActionAfterLogin = null;
+    nextAction();
+  } else {
+    openDashboardModal();
+  }
 }
 
-// 9. INITIALIZATION
-// Ensure UI is set on load
+// 9. GATE ALL "SUBMIT BUILD" BUTTONS BEHIND LOGIN
+const originalOpenSubmitModal = window.openSubmitModal;
+window.openSubmitModal = function (...args) {
+  if (!currentUser) {
+    pendingActionAfterLogin = () => {
+      if (typeof originalOpenSubmitModal === 'function') {
+        originalOpenSubmitModal(...args);
+      }
+    };
+    if (typeof showToast === 'function') showToast('Please sign in first to submit a build.');
+    openAuthModal('login');
+    return;
+  }
+
+  if (typeof originalOpenSubmitModal === 'function') {
+    originalOpenSubmitModal(...args);
+  }
+};
+
+// 10. INITIALIZATION
 updateAuthUI();
 
 window.addEventListener('load', () => {
@@ -1765,6 +1772,7 @@ window.addEventListener('load', () => {
     }
   }
 });
+
 </script>
   </script>
 </body>
