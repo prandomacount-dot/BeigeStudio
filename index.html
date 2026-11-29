@@ -208,15 +208,14 @@
           <!-- Quick Stats Bar -->
           <div class="grid grid-cols-3 gap-4 pt-6 border-t border-clayBorder max-w-xl">
             <div>
-              <p class="font-display font-bold text-2xl sm:text-3xl text-espresso" id="statBuildsCount">426+</p>
+              <p class="font-display font-bold text-2xl sm:text-3xl text-espresso" id="statBuildsCount">0</p>
               <p class="text-xs sm:text-sm text-espressoLight font-medium">Playtest Builds</p>
             </div>
             <div>
-              <p class="font-display font-bold text-2xl sm:text-3xl text-sage">$54k+</p>
-              <p class="text-xs sm:text-sm text-espressoLight font-medium">Storefront Grants</p>
-            </div>
+              <p id="statVotesCount" class="font-display font-bold text-2xl sm:text-3xl text-sage">0</p>
+              <p class="text-xs sm:text-sm text-espressoLight font-medium">Community Votes</p>
             <div>
-              <p class="font-display font-bold text-2xl sm:text-3xl text-terracotta">18.4M+</p>
+              <p class="font-display font-bold text-2xl sm:text-3xl text-terracotta">0</p>
               <p class="text-xs sm:text-sm text-espressoLight font-medium">TikTok Views Generated</p>
             </div>
           </div>
@@ -937,9 +936,10 @@
           </article>
         `;
       }).join('');
-    }
-
-    function setGenreFilter(genre) {
+      document.getElementById('statBuildsCount').textContent = indieGames.length;
+       document.getElementById('statVotesCount').textContent = indieGames.reduce((sum, g) => sum + (g.likes || 0), 0);
+}
+   function setGenreFilter(genre) {
       activeGenre = genre;
       document.querySelectorAll('.genre-pill').forEach(btn => {
         if (btn.dataset.genre === genre) {
@@ -1264,7 +1264,8 @@
 
       indieGames.unshift(newGame);
       setGenreFilter('All');
-      document.getElementById('statBuildsCount').textContent = `${420 + indieGames.length}+`;
+      document.getElementById('statBuildsCount').textContent = indieGames.length;
+      document.getElementById('statVotesCount').textContent = indieGames.reduce((sum, g) => sum + (g.likes || 0), 0);
 
       closeSubmitModal();
       event.target.reset();
