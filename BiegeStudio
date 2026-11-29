@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BeigeStudio — Indie Game Playtest, Community Vote & Publishing Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            beigeBg: '#F7F4EF',
+            sandstone: '#EFECE6',
+            sandstoneDark: '#E5E0D6',
+            espresso: '#1F1D1A',
+            espressoLight: '#4A4640',
+            clayBorder: '#DDD6CA',
+            terracotta: '#E05A2B',
+            terracottaHover: '#C94B1F',
+            sage: '#3D7A5D',
+            sageLight: '#E8F1EC',
+            warmGold: '#D99B26',
+            goldLight: '#F9F1DF'
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            tactile: '0 4px 0 0 #DDD6CA',
+            tactileEspresso: '0 4px 0 0 #1F1D1A',
+            tactileTerracotta: '0 4px 0 0 #A83B15',
+            softCard: '0 10px 30px -10px rgba(31, 29, 26, 0.08)'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle grain texture and tactile polish */
+    body {
+      background-color: #F7F4EF;
+      color: #1F1D1A;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-image: radial-gradient(#DDD6CA 0.65px, transparent 0.65px);
+      background-size: 24px 24px;
+    }
+
+    .tactile-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .tactile-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 #1F1D1A !important;
+    }
+
+    .tactile-card {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .tactile-card:hover {
+      transform: translateY(-3px);
+      border-color: #1F1D1A;
+      box-shadow: 0 8px 0 0 #DDD6CA;
+    }
+
+    /* Custom Range Slider */
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      background: #E05A2B;
+      border: 2px solid #1F1D1A;
+      cursor: pointer;
+      margin-top: -8px;
+      box-shadow: 0 2px 0 #1F1D1A;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      background: #DDD6CA;
+      border-radius: 999px;
+    }
+
+    /* Hide scrollbar for horizontal pill scrolling on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Mini playable canvas inside Playtest Modal */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-terracotta selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================================
+       1. NAVIGATION BAR
+  ========================================================= -->
+  <header class="sticky top-0 z-40 bg-beigeBg/90 backdrop-blur-md border-b border-clayBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Brand Mark -->
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-espresso text-beigeBg flex items-center justify-center shadow-tactile border border-espresso group-hover:bg-terracotta transition-colors">
+            <!-- Custom Minimalist Geometric Gamepad SVG -->
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="4" />
+              <path d="M6 12h4" />
+              <path d="M8 10v4" />
+              <circle cx="15" cy="11" r="1" fill="currentColor" />
+              <circle cx="18" cy="13" r="1" fill="currentColor" />
+            </svg>
+          </div>
+          <div>
+            <span class="font-display font-bold text-xl sm:text-2xl tracking-tight text-espresso">Beige<span class="text-terracotta">Studio</span></span>
+            <span class="hidden sm:inline-block ml-2 font-mono text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-sandstone border border-clayBorder text-espressoLight">Beta Hub</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-espressoLight">
+          <a href="#discover" class="hover:text-espresso transition-colors">Discover Games</a>
+          <a href="#spotlight" class="hover:text-espresso transition-colors flex items-center gap-1.5">
+            <span>Spotlight Vote</span>
+            <span class="w-2 h-2 rounded-full bg-terracotta animate-pulse"></span>
+          </a>
+          <a href="#growth" class="hover:text-espresso transition-colors">Publishing &amp; TikTok Growth</a>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="openSubmitModal()" class="tactile-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaHover text-white font-display font-semibold text-sm border-2 border-espresso shadow-tactileEspresso cursor-pointer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>Submit Game</span>
+          </button>
+          <!-- Mobile Menu Button -->
+          <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-sandstone border border-clayBorder text-espresso" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Nav -->
+      <div id="mobileMenu" class="hidden md:hidden pb-4 pt-2 border-t border-clayBorder space-y-2">
+        <a href="#discover" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-sandstone font-medium text-sm">Discover Games</a>
+        <a href="#spotlight" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-sandstone font-medium text-sm">Community Spotlight Vote</a>
+        <a href="#growth" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-sandstone font-medium text-sm">Publishing &amp; TikTok Growth</a>
+        <button onclick="toggleMobileMenu(); openSubmitModal();" class="w-full text-left px-3 py-2 rounded-lg bg-sandstone font-semibold text-sm text-terracotta">+ Submit a Build</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       2. HERO SECTION
+  ========================================================= -->
+  <section class="relative pt-10 pb-16 sm:pt-16 sm:pb-20 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sandstone border border-clayBorder text-xs font-mono font-medium text-espresso">
+            <span class="w-2 h-2 rounded-full bg-sage"></span>
+            <span>NOVEMBER 2026 COHORT OPEN • STEAM &amp; APP STORE SPONSORSHIPS</span>
+          </div>
+
+          <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.08] tracking-tight text-espresso">
+            Where Indie Games Get <span class="underline decoration-terracotta decoration-4 underline-offset-4">Playtested</span>, <span class="text-sage">Voted</span>, and Launched.
+          </h1>
+
+          <p class="text-base sm:text-lg text-espressoLight max-w-2xl leading-relaxed">
+            Upload playable builds, gather structured feedback from passionate testers, and win monthly community spotlight votes to unlock full <strong>Steam &amp; Apple App Store publishing sponsorships</strong>—backed by dedicated TikTok &amp; social virality campaigns.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
+            <a href="#discover" class="tactile-btn inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-espresso text-beigeBg font-display font-semibold text-base border-2 border-espresso shadow-tactile">
+              <span>Explore Playtests</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+            <button onclick="openSubmitModal()" class="tactile-btn inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-sandstone hover:bg-sandstoneDark text-espresso font-display font-semibold text-base border-2 border-espresso shadow-tactileEspresso cursor-pointer">
+              <span>Submit Your Build</span>
+            </button>
+          </div>
+
+          <!-- Quick Stats Bar -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-clayBorder max-w-xl">
+            <div>
+              <p class="font-display font-bold text-2xl sm:text-3xl text-espresso" id="statBuildsCount">426+</p>
+              <p class="text-xs sm:text-sm text-espressoLight font-medium">Playtest Builds</p>
+            </div>
+            <div>
+              <p class="font-display font-bold text-2xl sm:text-3xl text-sage">$54k+</p>
+              <p class="text-xs sm:text-sm text-espressoLight font-medium">Storefront Grants</p>
+            </div>
+            <div>
+              <p class="font-display font-bold text-2xl sm:text-3xl text-terracotta">18.4M+</p>
+              <p class="text-xs sm:text-sm text-espressoLight font-medium">TikTok Views Generated</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Interactive Feature Card Preview -->
+        <div class="lg:col-span-5">
+          <div class="bg-sandstone rounded-3xl border-2 border-espresso p-5 sm:p-6 shadow-tactileEspresso relative animate-float">
+            <!-- Top Pill Bar -->
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full bg-goldLight border border-warmGold text-espresso font-mono text-xs font-semibold flex items-center gap-1.5">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#D99B26" stroke="#1F1D1A" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                OCTOBER WINNER SPOTLIGHT
+              </span>
+              <span class="font-mono text-xs text-espressoLight">SHIPPED TO STEAM</span>
+            </div>
+
+            <!-- Illustrated Banner -->
+            <div class="rounded-2xl overflow-hidden border border-clayBorder bg-[#26231F] relative h-48 flex items-center justify-center">
+              <svg viewBox="0 0 400 200" class="w-full h-full object-cover">
+                <defs>
+                  <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#2E2924" />
+                    <stop offset="100%" stop-color="#191714" />
+                  </linearGradient>
+                </defs>
+                <rect width="400" height="200" fill="url(#heroGrad)" />
+                <!-- Stylized Sun & Mountains -->
+                <circle cx="290" cy="68" r="38" fill="#E05A2B" opacity="0.9" />
+                <circle cx="290" cy="68" r="52" stroke="#D99B26" stroke-width="1.5" stroke-dasharray="4 4" fill="none" />
+                <polygon points="0,200 110,95 220,200" fill="#3D7A5D" />
+                <polygon points="140,200 265,80 395,200" fill="#2A5842" />
+                <polygon points="240,200 345,115 410,200" fill="#1F4231" />
+                <!-- Floating Pixel Lantern -->
+                <rect x="125" y="65" width="16" height="22" rx="3" fill="#F9F1DF" stroke="#D99B26" stroke-width="2" />
+                <line x1="133" y1="52" x2="133" y2="65" stroke="#D99B26" stroke-width="2" />
+                <text x="24" y="42" fill="#F7F4EF" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="18">MOSS &amp; LANTERN</text>
+                <text x="24" y="62" fill="#DDD6CA" font-family="JetBrains Mono, monospace" font-size="11">by @paperfern_dev</text>
+              </svg>
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between bg-espresso/90 backdrop-blur-sm text-beigeBg px-3.5 py-2 rounded-xl border border-white/10 text-xs">
+                <span class="font-mono">1,420 Playtesters • 96% Positive</span>
+                <span class="text-warmGold font-semibold">1.9M TikTok Views</span>
+              </div>
+            </div>
+
+            <!-- Pipeline Milestones -->
+            <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+              <div class="bg-beigeBg rounded-xl p-2.5 border border-clayBorder">
+                <div class="text-xs font-mono text-sage font-semibold">✓ STEP 1</div>
+                <div class="text-xs font-semibold mt-0.5">340 Bug Notes</div>
+              </div>
+              <div class="bg-beigeBg rounded-xl p-2.5 border border-clayBorder">
+                <div class="text-xs font-mono text-sage font-semibold">✓ STEP 2</div>
+                <div class="text-xs font-semibold mt-0.5">Steam Fee Paid</div>
+              </div>
+              <div class="bg-beigeBg rounded-xl p-2.5 border border-clayBorder">
+                <div class="text-xs font-mono text-terracotta font-semibold">★ LIVE</div>
+                <div class="text-xs font-semibold mt-0.5">28k Wishlists</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. LIVE PLAYTEST HUB (FILTERABLE & INTERACTIVE)
+  ========================================================= -->
+  <section id="discover" class="py-14 sm:py-20 border-t border-clayBorder bg-beigeBg/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-wider text-terracotta font-semibold">// LIVE PLAYTEST CATALOG</span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl text-espresso mt-1">Test Fresh Builds &amp; Shape Dev Roadmaps</h2>
+          <p class="text-espressoLight text-sm sm:text-base mt-1.5 max-w-2xl">
+            Play browser/alpha builds, upvote your favorites to qualify them for the monthly Spotlight Vote, and leave actionable feedback.
+          </p>
+        </div>
+
+        <!-- Search Box -->
+        <div class="relative w-full md:w-72">
+          <input type="text" id="searchInput" oninput="filterGames()" placeholder="Search title, studio, or tag..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-sandstone border border-clayBorder focus:border-espresso focus:outline-none text-sm text-espresso placeholder-espressoLight/70" />
+          <svg class="w-4 h-4 text-espressoLight absolute left-3.5 top-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </div>
+      </div>
+
+      <!-- Genre Filter Pills -->
+      <div id="genreFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 mb-6">
+        <button data-genre="All" onclick="setGenreFilter('All')" class="genre-pill px-4 py-2 rounded-full text-sm font-semibold border border-espresso bg-espresso text-beigeBg whitespace-nowrap cursor-pointer transition-colors">All Builds</button>
+        <button data-genre="Action/Roguelike" onclick="setGenreFilter('Action/Roguelike')" class="genre-pill px-4 py-2 rounded-full text-sm font-medium border border-clayBorder bg-sandstone text-espresso hover:border-espresso whitespace-nowrap cursor-pointer transition-colors">Action / Roguelike</button>
+        <button data-genre="Cozy/Sim" onclick="setGenreFilter('Cozy/Sim')" class="genre-pill px-4 py-2 rounded-full text-sm font-medium border border-clayBorder bg-sandstone text-espresso hover:border-espresso whitespace-nowrap cursor-pointer transition-colors">Cozy / Sim</button>
+        <button data-genre="Puzzle" onclick="setGenreFilter('Puzzle')" class="genre-pill px-4 py-2 rounded-full text-sm font-medium border border-clayBorder bg-sandstone text-espresso hover:border-espresso whitespace-nowrap cursor-pointer transition-colors">Puzzle</button>
+        <button data-genre="Horror" onclick="setGenreFilter('Horror')" class="genre-pill px-4 py-2 rounded-full text-sm font-medium border border-clayBorder bg-sandstone text-espresso hover:border-espresso whitespace-nowrap cursor-pointer transition-colors">Horror</button>
+        <button data-genre="Platformer" onclick="setGenreFilter('Platformer')" class="genre-pill px-4 py-2 rounded-full text-sm font-medium border border-clayBorder bg-sandstone text-espresso hover:border-espresso whitespace-nowrap cursor-pointer transition-colors">Platformer</button>
+      </div>
+
+      <!-- Games Grid -->
+      <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Empty Search State -->
+      <div id="emptyGamesState" class="hidden text-center py-16 bg-sandstone rounded-3xl border border-clayBorder">
+        <p class="font-display font-bold text-xl text-espresso">No concurrent projects published</p>        <p class="text-sm text-espressoLight mt-1">Try resetting the genre filter or submit your own prototype!</p>
+        <button onclick="resetFilters()" class="mt-4 px-5 py-2 rounded-xl bg-espresso text-beigeBg text-sm font-semibold">Reset Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. COMMUNITY SPOTLIGHT EVENT (LIVE VOTING LEADERBOARD)
+  ========================================================= -->
+  <section id="spotlight" class="py-16 sm:py-20 border-t border-clayBorder bg-sandstone/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Highlighted Event Banner -->
+      <div class="rounded-3xl bg-espresso text-beigeBg p-6 sm:p-10 border-2 border-espresso shadow-tactile relative overflow-hidden mb-10">
+        <!-- Decorative Warm Glow -->
+        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-terracotta/25 blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-warmGold/20 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-warmGold/20 border border-warmGold/50 text-warmGold font-mono text-xs font-semibold">
+              <span>★ MONTHLY COMMUNITY SHOWDOWN</span>
+            </div>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl text-white">
+              November 2026 Storefront Sponsorship Event
+            </h2>
+            <p class="text-clayBorder text-sm sm:text-base leading-relaxed">
+              The #1 community-voted game receives <strong class="text-white">100% covered Steam Direct ($100) &amp; Apple App Store ($99/yr) publishing sponsorship</strong>, capsule art &amp; store page optimization, and a <strong class="text-warmGold">30-day TikTok creator launch campaign</strong>.
+            </p>
+          </div>
+
+          <!-- Live Countdown Timer -->
+          <div class="bg-[#2B2824] border border-white/15 rounded-2xl p-4 sm:p-5 shrink-0">
+            <p class="font-mono text-[11px] uppercase tracking-widest text-clayBorder mb-2 text-center">VOTING CLOSES IN</p>
+            <div class="grid grid-cols-4 gap-2.5 text-center font-mono">
+              <div class="bg-espresso px-3 py-2 rounded-xl border border-white/10">
+                <span id="cdDays" class="block text-xl sm:text-2xl font-bold text-warmGold">02</span>
+                <span class="text-[10px] text-clayBorder">DAYS</span>
+              </div>
+              <div class="bg-espresso px-3 py-2 rounded-xl border border-white/10">
+                <span id="cdHours" class="block text-xl sm:text-2xl font-bold text-white">08</span>
+                <span class="text-[10px] text-clayBorder">HRS</span>
+              </div>
+              <div class="bg-espresso px-3 py-2 rounded-xl border border-white/10">
+                <span id="cdMins" class="block text-xl sm:text-2xl font-bold text-white">36</span>
+                <span class="text-[10px] text-clayBorder">MIN</span>
+              </div>
+              <div class="bg-espresso px-3 py-2 rounded-xl border border-white/10">
+                <span id="cdSecs" class="block text-xl sm:text-2xl font-bold text-terracotta">45</span>
+                <span class="text-[10px] text-clayBorder">SEC</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 3 Finalists Interactive Voting Grid -->
+      <div class="flex items-center justify-between mb-6">
+        <h3 class="font-display font-bold text-2xl text-espresso">Top 3 Finalists — Cast Your Vote</h3>
+        <span id="totalSpotlightVotes" class="font-mono text-xs sm:text-sm px-3 py-1 rounded-full bg-beigeBg border border-clayBorder text-espresso font-semibold">
+          Total Votes: 4,820
+        </span>
+      </div>
+
+      <div id="spotlightGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Rendered dynamically via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. BEIGESTUDIO GROWTH & PUBLISHING SERVICES
+  ========================================================= -->
+  <section id="growth" class="py-16 sm:py-24 border-t border-clayBorder bg-beigeBg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="font-mono text-xs uppercase tracking-wider text-sage font-semibold">// END-TO-END INDIE LAUNCHPAD</span>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl text-espresso mt-2">From Prototype to Front Page</h2>
+        <p class="text-espressoLight text-base mt-3">
+          Great indie games fail in silence without player validation and distribution. BeigeStudio bridges the gap between your local build folder and viral storefront launches.
+        </p>
+      </div>
+
+      <!-- 3-Pillar Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+        <!-- Pillar 1 -->
+        <div class="bg-sandstone rounded-3xl p-7 border border-clayBorder flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-sageLight border border-sage text-sage flex items-center justify-center mb-5">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            </div>
+            <span class="font-mono text-xs text-sage font-semibold">PILLAR 01</span>
+            <h3 class="font-display font-bold text-xl text-espresso mt-1">Playtest Pipeline</h3>
+            <p class="text-sm text-espressoLight mt-3 leading-relaxed">
+              Structured player feedback loops, first-15-minute retention telemetry, and prioritized bug triage before you ever spend a dime on store fees.
+            </p>
+          </div>
+          <ul class="mt-6 pt-4 border-t border-clayBorder space-y-2 text-xs font-medium text-espresso">
+            <li class="flex items-center gap-2"><span class="text-sage font-bold">✓</span> Instant WebGL / itch.io build embeds</li>
+            <li class="flex items-center gap-2"><span class="text-sage font-bold">✓</span> Verified playtester bug &amp; UX reports</li>
+          </ul>
+        </div>
+
+        <!-- Pillar 2 -->
+        <div class="bg-sandstone rounded-3xl p-7 border-2 border-espresso shadow-tactile flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-goldLight border border-warmGold text-warmGold flex items-center justify-center mb-5">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+            </div>
+            <span class="font-mono text-xs text-warmGold font-semibold">PILLAR 02 • COMMUNITY FUNDED</span>
+            <h3 class="font-display font-bold text-xl text-espresso mt-1">Storefront Sponsorship</h3>
+            <p class="text-sm text-espressoLight mt-3 leading-relaxed">
+              Win our monthly Spotlight Vote and we sponsor your Steam Direct ($100) and Apple Developer ($99/yr) onboarding fees, build compliance, and store page polish.
+            </p>
+          </div>
+          <ul class="mt-6 pt-4 border-t border-clayBorder space-y-2 text-xs font-medium text-espresso">
+            <li class="flex items-center gap-2"><span class="text-warmGold font-bold">★</span> 100% Steam &amp; Apple App Store fees covered</li>
+            <li class="flex items-center gap-2"><span class="text-warmGold font-bold">★</span> Steam Capsule art &amp; trailer pacing review</li>
+          </ul>
+        </div>
+
+        <!-- Pillar 3 -->
+        <div class="bg-sandstone rounded-3xl p-7 border border-clayBorder flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-terracotta/15 border border-terracotta text-terracotta flex items-center justify-center mb-5">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+            </div>
+            <span class="font-mono text-xs text-terracotta font-semibold">PILLAR 03</span>
+            <h3 class="font-display font-bold text-xl text-espresso mt-1">TikTok &amp; Social Virality</h3>
+            <p class="text-sm text-espressoLight mt-3 leading-relaxed">
+              We turn your raw gameplay clips into high-retention short-form devlogs, script 3-second visual hooks, and seed builds to indie gaming creators on TikTok &amp; Reels.
+            </p>
+          </div>
+          <ul class="mt-6 pt-4 border-t border-clayBorder space-y-2 text-xs font-medium text-espresso">
+            <li class="flex items-center gap-2"><span class="text-terracotta font-bold">✓</span> Short-form hook scripting &amp; editing</li>
+            <li class="flex items-center gap-2"><span class="text-terracotta font-bold">✓</span> Creator key seeding &amp; wishlist funnels</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive TikTok Campaign Reach Estimator Widget -->
+      <div class="rounded-3xl bg-sandstone border-2 border-espresso p-6 sm:p-10 shadow-tactileEspresso">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta/15 border border-terracotta text-terracotta font-mono text-xs font-semibold">
+              <span>INTERACTIVE GROWTH SIMULATOR</span>
+            </div>
+            <h3 class="font-display font-bold text-2xl sm:text-3xl text-espresso">TikTok &amp; Short-Form Reach Estimator</h3>
+            <p class="text-sm text-espressoLight leading-relaxed">
+              Adjust how many weekly gameplay clips you record. BeigeStudio's social team edits, hooks, and distributes them across TikTok, YouTube Shorts, and Reels to drive Steam wishlists &amp; App Store pre-orders.
+            </p>
+
+            <!-- Slider Controls -->
+            <div class="pt-3 space-y-5">
+              <div>
+                <div class="flex justify-between text-sm font-semibold mb-2">
+                  <span>Weekly Gameplay Clips Edited &amp; Posted</span>
+                  <span id="clipsLabel" class="font-mono text-terracotta bg-beigeBg px-2.5 py-0.5 rounded-lg border border-clayBorder">5 clips / week</span>
+                </div>
+                <input type="range" id="clipsSlider" min="2" max="14" value="5" oninput="updateReachEstimator()" />
+                <div class="flex justify-between text-[11px] font-mono text-espressoLight mt-1">
+                  <span>2/wk (Casual Devlog)</span>
+                  <span>7/wk (Daily Hook Sprint)</span>
+                  <span>14/wk (Launch Blitz)</span>
+                </div>
+              </div>
+
+              <!-- Genre Hook Multiplier Selector -->
+              <div>
+                <label class="block text-xs font-mono uppercase text-espressoLight mb-2">Game Visual Hook Appeal</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" onclick="setHookTier(1.0, this)" class="hook-tier-btn py-2 px-3 rounded-xl border border-clayBorder bg-beigeBg text-xs font-semibold text-espresso cursor-pointer">Cozy / Narrative</button>
+                  <button type="button" onclick="setHookTier(1.35, this)" class="hook-tier-btn py-2 px-3 rounded-xl border-2 border-espresso bg-espresso text-beigeBg text-xs font-semibold cursor-pointer">Juice / Action</button>
+                  <button type="button" onclick="setHookTier(1.75, this)" class="hook-tier-btn py-2 px-3 rounded-xl border border-clayBorder bg-beigeBg text-xs font-semibold text-espresso cursor-pointer">Chaotic / Viral Co-op</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Estimator Output Box -->
+          <div class="lg:col-span-6 bg-beigeBg rounded-2xl border border-clayBorder p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-clayBorder pb-3">
+              <span class="font-mono text-xs text-espressoLight">30-DAY PROJECTED CAMPAIGN IMPACT</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-sageLight text-sage font-mono text-xs font-semibold">BeigeStudio Growth Engine</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="bg-sandstone p-4 rounded-xl border border-clayBorder">
+                <p class="text-xs text-espressoLight font-medium">Est. TikTok &amp; Reels Views</p>
+                <p id="estViews" class="font-display font-bold text-2xl sm:text-3xl text-espresso mt-1">245K</p>
+                <p class="text-[11px] font-mono text-sage mt-1">+38% avg completion</p>
+              </div>
+              <div class="bg-sandstone p-4 rounded-xl border border-clayBorder">
+                <p class="text-xs text-espressoLight font-medium">New Playtest Signups</p>
+                <p id="estTesters" class="font-display font-bold text-2xl sm:text-3xl text-terracotta mt-1">1,420</p>
+                <p class="text-[11px] font-mono text-espressoLight mt-1">~0.58% bio click-through</p>
+              </div>
+              <div class="bg-sandstone p-4 rounded-xl border border-clayBorder">
+                <p class="text-xs text-espressoLight font-medium">Est. Store Wishlists</p>
+                <p id="estWishlists" class="font-display font-bold text-2xl sm:text-3xl text-sage mt-1">4,900</p>
+                <p class="text-[11px] font-mono text-espressoLight mt-1">Steam / iOS Pre-orders</p>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+              <p class="text-xs text-espressoLight">Ready to get your build into our creator pipeline?</p>
+              <button onclick="openSubmitModal()" class="tactile-btn px-4 py-2.5 rounded-xl bg-terracotta text-white font-display font-semibold text-xs border border-espresso shadow-tactileEspresso cursor-pointer shrink-0">
+                Apply with Your Build →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       6. FOOTER
+  ========================================================= -->
+  <footer class="border-t border-clayBorder bg-sandstone py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-clayBorder">
+        <!-- Brand -->
+        <div class="md:col-span-5 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-espresso text-beigeBg flex items-center justify-center">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="6" width="20" height="12" rx="4" />
+                <path d="M6 12h4" />
+                <path d="M8 10v4" />
+                <circle cx="15" cy="11" r="1" fill="currentColor" />
+                <circle cx="18" cy="13" r="1" fill="currentColor" />
+              </svg>
+            </div>
+            <span class="font-display font-bold text-xl text-espresso">Beige<span class="text-terracotta">Studio</span></span>
+          </div>
+          <p class="text-sm text-espressoLight max-w-sm leading-relaxed">
+            The warm minimalist hub where indie game developers validate builds with real players, win storefront publishing sponsorships, and scale on TikTok.
+          </p>
+          <div class="flex items-center gap-3 pt-1">
+            <a href="#spotlight" class="px-3 py-1.5 rounded-lg bg-beigeBg border border-clayBorder hover:border-espresso text-xs font-mono font-medium transition-colors">Discord</a>
+            <a href="#growth" class="px-3 py-1.5 rounded-lg bg-beigeBg border border-clayBorder hover:border-espresso text-xs font-mono font-medium transition-colors">TikTok @beigestudio</a>
+            <a href="#discover" class="px-3 py-1.5 rounded-lg bg-beigeBg border border-clayBorder hover:border-espresso text-xs font-mono font-medium transition-colors">Steam Curator</a>
+          </div>
+        </div>
+
+        <!-- Links -->
+        <div class="md:col-span-3 space-y-2.5 text-sm">
+          <p class="font-display font-bold text-espresso">Platform</p>
+          <ul class="space-y-2 text-espressoLight">
+            <li><a href="#discover" class="hover:text-espresso">Browse Playtests</a></li>
+            <li><a href="#spotlight" class="hover:text-espresso">Monthly Spotlight Vote</a></li>
+            <li><a href="#growth" class="hover:text-espresso">Steam &amp; iOS Sponsorship</a></li>
+            <li><button onclick="openSubmitModal()" class="hover:text-espresso cursor-pointer">Submit Indie Build</button></li>
+          </ul>
+        </div>
+
+        <!-- Newsletter -->
+        <div class="md:col-span-4 space-y-3">
+          <p class="font-display font-bold text-espresso">Weekly Playtest Drop</p>
+          <p class="text-xs text-espressoLight leading-relaxed">
+            Get 5 hand-picked playable indie prototypes and voting reminders delivered every Friday.
+          </p>
+          <form onsubmit="handleNewsletterSubmit(event)" class="flex gap-2">
+            <input type="email" id="newsletterEmail" required placeholder="you@indiedev.io" class="w-full px-3.5 py-2.5 rounded-xl bg-beigeBg border border-clayBorder focus:border-espresso focus:outline-none text-sm" />
+            <button type="submit" class="tactile-btn px-4 py-2.5 rounded-xl bg-espresso text-beigeBg font-display font-semibold text-sm border border-espresso shrink-0 cursor-pointer">
+              Join
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-espressoLight font-mono">
+        <p>© 2026 BeigeStudio Collective. Built for independent game makers.</p>
+        <p>Crafted with tactile care • Zero gatekeeping</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODAL 1: PLAYTEST & FEEDBACK DRAWER/MODAL
+  ========================================================= -->
+  <div id="playtestModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso/60 backdrop-blur-sm">
+    <div class="bg-beigeBg rounded-3xl border-2 border-espresso shadow-tactileEspresso w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+      <!-- Modal Header -->
+      <div class="sticky top-0 z-10 bg-beigeBg/95 backdrop-blur-md px-6 py-4 border-b border-clayBorder flex items-center justify-between">
+        <div>
+          <span id="ptModalGenre" class="font-mono text-xs text-terracotta font-semibold uppercase">GENRE</span>
+          <h3 id="ptModalTitle" class="font-display font-bold text-2xl text-espresso">Game Title</h3>
+        </div>
+        <button onclick="closePlaytestModal()" class="p-2 rounded-xl bg-sandstone border border-clayBorder hover:border-espresso text-espresso cursor-pointer" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <!-- Simulated Interactive Mini-Demo / Build Launcher -->
+        <div class="rounded-2xl bg-[#1F1D1A] border-2 border-espresso overflow-hidden">
+          <div class="px-4 py-2.5 bg-[#2B2824] border-b border-white/10 flex items-center justify-between text-xs font-mono text-clayBorder">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-terracotta"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-warmGold"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-sage"></span>
+              <span id="ptModalBuildTag" class="ml-2 text-white">WebGL Sandbox Preview • v0.4.2</span>
+            </div>
+            <a id="ptModalExternalLink" href="#discover" target="_blank" rel="noopener" class="text-warmGold hover:underline">Open Full Build ↗</a>
+          </div>
+
+          <!-- Interactive Canvas Mini-Game -->
+          <div class="relative h-56 sm:h-64 flex flex-col items-center justify-center p-4 select-none">
+            <canvas id="miniDemoCanvas" class="w-full h-full rounded-xl bg-[#161412] cursor-crosshair"></canvas>
+            <div id="demoOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-espresso/75 backdrop-blur-[2px] text-center p-4">
+              <p class="font-display font-bold text-lg text-white">Interactive Build Preview Ready</p>
+              <p class="text-xs text-clayBorder max-w-md mt-1">Click below to test core movement &amp; collect orbs in the browser sandbox before writing your feedback.</p>
+              <button onclick="startMiniDemo()" class="mt-4 px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaHover text-white font-display font-semibold text-sm border border-white/20 cursor-pointer">
+                ▶ Launch Browser Micro-Build
+              </button>
+            </div>
+          </div>
+          <div class="px-4 py-2 bg-[#2B2824] text-[11px] font-mono text-clayBorder flex justify-between">
+            <span>Controls: Move Mouse / Touch to guide spark • Click to pulse</span>
+            <span id="demoScoreDisplay" class="text-warmGold font-semibold">Orbs Tested: 0</span>
+          </div>
+        </div>
+
+        <!-- Developer Pitch & Notes -->
+        <div class="bg-sandstone rounded-2xl p-4 border border-clayBorder">
+          <div class="flex items-center justify-between mb-1">
+            <span id="ptModalDev" class="font-mono text-xs font-semibold text-espresso">by @developer</span>
+            <span id="ptModalTiktok" class="font-mono text-xs text-terracotta">TikTok: @dev</span>
+          </div>
+          <p id="ptModalPitch" class="text-sm text-espressoLight leading-relaxed"></p>
+        </div>
+
+        <!-- Playtester Feedback Section -->
+        <div class="grid md:grid-cols-12 gap-6">
+          <!-- Leave Feedback Form -->
+          <form onsubmit="submitPlaytestFeedback(event)" class="md:col-span-6 space-y-3 bg-sandstone p-4 rounded-2xl border border-clayBorder">
+            <h4 class="font-display font-bold text-base text-espresso">Submit Playtest Note</h4>
+            <div>
+              <label class="block text-xs font-mono text-espressoLight mb-1">Feedback Type</label>
+              <select id="fbCategory" class="w-full px-3 py-2 rounded-xl bg-beigeBg border border-clayBorder text-sm text-espresso focus:outline-none">
+                <option value="Gameplay Feel">✨ Gameplay Feel &amp; Fun</option>
+                <option value="Bug Report">🐛 Bug / Softlock Report</option>
+                <option value="UI/UX Polish">🎨 UI / Controls Polish</option>
+                <option value="TikTok Hook Idea">🎬 TikTok Viral Clip Idea</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-espressoLight mb-1">Your Handle</label>
+              <input type="text" id="fbAuthor" required placeholder="e.g. @cozytester" class="w-full px-3 py-2 rounded-xl bg-beigeBg border border-clayBorder text-sm text-espresso focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-espressoLight mb-1">Observation &amp; Suggestion</label>
+              <textarea id="fbText" rows="3" required placeholder="The dash feels super crisp! Maybe add a coyote-time window on ledges..." class="w-full px-3 py-2 rounded-xl bg-beigeBg border border-clayBorder text-sm text-espresso focus:outline-none"></textarea>
+            </div>
+            <button type="submit" class="tactile-btn w-full py-2.5 rounded-xl bg-sage text-white font-display font-semibold text-sm border border-espresso shadow-tactileEspresso cursor-pointer">
+              Send Report to Developer
+            </button>
+          </form>
+
+          <!-- Recent Playtester Notes List -->
+          <div class="md:col-span-6 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display font-bold text-base text-espresso">Recent Tester Logs</h4>
+              <span id="fbCountBadge" class="font-mono text-xs px-2 py-0.5 rounded-full bg-sandstone border border-clayBorder">3 notes</span>
+            </div>
+            <div id="fbList" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: SUBMIT YOUR BUILD MODAL
+  ========================================================= -->
+  <div id="submitModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso/60 backdrop-blur-sm">
+    <div class="bg-beigeBg rounded-3xl border-2 border-espresso shadow-tactileEspresso w-full max-w-xl max-h-[90vh] overflow-y-auto">
+      <div class="px-6 py-4 border-b border-clayBorder flex items-center justify-between">
+        <div>
+          <span class="font-mono text-xs text-sage font-semibold">// PUBLISH TO PLAYTEST HUB</span>
+          <h3 class="font-display font-bold text-2xl text-espresso">Submit Your Indie Build</h3>
+        </div>
+        <button onclick="closeSubmitModal()" class="p-2 rounded-xl bg-sandstone border border-clayBorder hover:border-espresso text-espresso cursor-pointer" aria-label="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleNewGameSubmit(event)" class="p-6 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-mono uppercase text-espressoLight mb-1">Game Title *</label>
+            <input type="text" id="newGameTitle" required placeholder="e.g. Pocket Alchemist" class="w-full px-3.5 py-2.5 rounded-xl bg-sandstone border border-clayBorder focus:border-espresso focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono uppercase text-espressoLight mb-1">Studio / Dev Handle *</label>
+            <input type="text" id="newGameDev" required placeholder="e.g. @sunbeam_games" class="w-full px-3.5 py-2.5 rounded-xl bg-sandstone border border-clayBorder focus:border-espresso focus:outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-mono uppercase text-espressoLight mb-1">Primary Genre *</label>
+            <select id="newGameGenre" class="w-full px-3.5 py-2.5 rounded-xl bg-sandstone border border-clayBorder focus:border-espresso focus:outline-none text-sm">
+              <option value="Action/Roguelike">Action/Roguelike</option>
+              <option value="Cozy/Sim">Cozy/Sim</option>
+              <option value="Puzzle">Puzzle</option>
+              <option value="Horror">Horror</option>
+              <option value="Platformer">Platformer</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-mono uppercase text-espressoLight mb-1">Build Status</label>
+            <select id="newGameStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-sandstone border border-clayBorder focus:border-espresso focus:outline-none text-sm">
+              <option value="Playtest Open">Playtest Open</option>
+              <option value="Alpha v0.3">Alpha v0.3</option>
+              <option value="WebGL Demo">WebGL Demo</option>
+              <option value="Steam Contender">Steam Contender</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-mono uppercase text-espressoLight mb-1">Short Pitch &amp; What Needs Testing *</label>
+          <textarea id="newGamePitch" rows="3" required placeholder="Describe your core loop in 2 sentences and tell playtesters what feedback you need most..." class="w-full px-3.5 py-2.5 rounded-xl bg-sandstone border border-clayBorder focus:border-espresso focus:outline-none text-sm"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-mono uppercase text-espressoLight mb-1">Build Link (itch.io / WebGL)</label>
+            <input type="url" id="newGameLink" placeholder="https://itch.io/your-game" class="w-full px-3.5 py-2.5 rounded-xl bg-sandstone border border-clayBorder focus:border-espresso focus:outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-mono uppercase text-espressoLight mb-1">TikTok / Social Handle</label>
+            <input type="text" id="newGameTiktok" placeholder="@yourgame_tiktok" class="w-full px-3.5 py-2.5 rounded-xl bg-sandstone border border-clayBorder focus:border-espresso focus:outline-none text-sm" />
+          </div>
+        </div>
+
+        <div class="bg-sageLight border border-sage/40 rounded-2xl p-3.5 text-xs text-espresso flex items-start gap-2.5">
+          <span class="text-sage font-bold text-base leading-none">★</span>
+          <p>Games reaching <strong>150+ playtest upvotes</strong> automatically qualify for next month's Steam &amp; Apple App Store Sponsorship Spotlight Vote!</p>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeSubmitModal()" class="px-5 py-2.5 rounded-xl bg-sandstone border border-clayBorder text-sm font-semibold text-espresso cursor-pointer">Cancel</button>
+          <button type="submit" class="tactile-btn px-6 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaHover text-white font-display font-semibold text-sm border-2 border-espresso shadow-tactileEspresso cursor-pointer">
+            Publish Build Live
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT APPLICATION LOGIC
+  ========================================================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. INITIAL DATA: 6 CURATED INDIE GAMES + PROCEDURAL SVG ART
+    // ---------------------------------------------------------
+    const indieGames = [];
+
+    // Top 3 Finalists for the Monthly Community Spotlight Vote
+    const spotlightFinalists = [
+      {
+        id: 'spot-1',
+        rank: 1,
+        title: 'Nullstep Protocol',
+        dev: '@vector_rat',
+        genre: 'Action/Roguelike',
+        votes: 1940,
+        hook: '1.2M TikTok views on prototype clip • 97% tester retention',
+        accent: '#E05A2B'
+      },
+      {
+        id: 'spot-2',
+        rank: 2,
+        title: 'Kiln & Cinder',
+        dev: '@hearthstone_lab',
+        genre: 'Cozy/Sim',
+        votes: 1620,
+        hook: '840k TikTok views • Top requested cozy Steam release',
+        accent: '#3D7A5D'
+      },
+      {
+        id: 'spot-3',
+        rank: 3,
+        title: 'Bramble Hopper',
+        dev: '@toadstool_works',
+        genre: 'Platformer',
+        votes: 1260,
+        hook: '610k TikTok views • Speedrun community favorite',
+        accent: '#D99B26'
+      }
+    ];
+
+    let activeGenre = 'All';
+    let userVotedSpotlightId = null;
+    let activePlaytestGameId = null;
+    let hookMultiplier = 1.35;
+
+    // ---------------------------------------------------------
+    // 2. PROCEDURAL SVG COVER ART GENERATOR
+    // ---------------------------------------------------------
+    function generateGameCoverSVG(theme, title) {
+      const palettes = {
+        terracotta: { bg: '#2C211B', c1: '#E05A2B', c2: '#D99B26', c3: '#F7F4EF' },
+        espresso:   { bg: '#1D1B18', c1: '#3D7A5D', c2: '#E05A2B', c3: '#EFECE6' },
+        sage:       { bg: '#1E2D26', c1: '#68B08B', c2: '#F9F1DF', c3: '#D99B26' },
+        midnight:   { bg: '#181920', c1: '#D99B26', c2: '#E05A2B', c3: '#DDD6CA' },
+        gold:       { bg: '#2B2417', c1: '#D99B26', c2: '#3D7A5D', c3: '#F7F4EF' },
+        clay:       { bg: '#332A24', c1: '#E08A5E', c2: '#68B08B', c3: '#F7F4EF' }
+      };
+      const p = palettes[theme] || palettes.terracotta;
+      const initial = title.charAt(0).toUpperCase();
+
+      return `
+        <svg viewBox="0 0 400 180" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+          <rect width="400" height="180" fill="${p.bg}" />
+          <circle cx="320" cy="45" r="55" fill="${p.c1}" opacity="0.22" />
+          <circle cx="320" cy="45" r="28" fill="${p.c1}" opacity="0.85" />
+          <path d="M0 145 Q 110 85, 220 140 T 400 120 L 400 180 L 0 180 Z" fill="${p.c2}" opacity="0.35" />
+          <rect x="24" y="24" width="44" height="44" rx="12" fill="${p.c3}" />
+          <text x="46" y="54" text-anchor="middle" fill="${p.bg}" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="24">${initial}</text>
+          <g stroke="${p.c3}" stroke-opacity="0.16" stroke-width="1">
+            <line x1="0" y1="90" x2="400" y2="90" />
+            <line x1="200" y1="0" x2="200" y2="180" />
+          </g>
+        </svg>
+      `;
+    }
+
+    // ---------------------------------------------------------
+    // 3. RENDER PLAYTEST HUB CARDS & FILTERING
+    // ---------------------------------------------------------
+    function renderGames() {
+      const grid = document.getElementById('gamesGrid');
+      const emptyState = document.getElementById('emptyGamesState');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const filtered = indieGames.filter(game => {
+        const matchesGenre = activeGenre === 'All' || game.genre === activeGenre;
+        const matchesQuery = !query ||
+          game.title.toLowerCase().includes(query) ||
+          game.dev.toLowerCase().includes(query) ||
+          game.pitch.toLowerCase().includes(query) ||
+          game.genre.toLowerCase().includes(query);
+        return matchesGenre && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(game => {
+        const statusStyle = game.status === 'Steam Contender'
+          ? 'bg-goldLight text-espresso border-warmGold'
+          : 'bg-beigeBg/95 text-espresso border-clayBorder';
+
+        const likeBtnStyle = game.liked
+          ? 'bg-terracotta text-white border-espresso'
+          : 'bg-beigeBg hover:bg-sandstoneDark text-espresso border-clayBorder';
+
+        return `
+          <article class="tactile-card bg-sandstone rounded-3xl border border-clayBorder overflow-hidden flex flex-col justify-between">
+            <div>
+              <!-- Cover Art Header -->
+              <div class="relative h-44 border-b border-clayBorder overflow-hidden">
+                ${generateGameCoverSVG(game.artTheme, game.title)}
+                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-mono font-semibold border ${statusStyle}">
+                    ${game.status === 'Steam Contender' ? '★ ' : ''}${game.status}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-espresso/85 text-beigeBg backdrop-blur-sm">
+                    ${game.genre}
+                  </span>
+                </div>
+                <div class="absolute bottom-2.5 left-3 font-mono text-[11px] text-beigeBg/90 bg-espresso/75 px-2.5 py-0.5 rounded-md">
+                  ${game.testers} testers • ${game.feedback.length} reports
+                </div>
+              </div>
+
+              <!-- Card Body -->
+              <div class="p-5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="font-display font-bold text-xl text-espresso leading-snug">${game.title}</h3>
+                    <p class="font-mono text-xs text-espressoLight mt-0.5">${game.dev}</p>
+                  </div>
+                </div>
+                <p class="text-sm text-espressoLight mt-3 line-clamp-3 leading-relaxed">
+                  ${game.pitch}
+                </p>
+              </div>
+            </div>
+
+            <!-- Interactive Footer Actions -->
+            <div class="px-5 pb-5 pt-2 flex items-center gap-2.5">
+              <button onclick="toggleLikeGame('${game.id}')" class="tactile-btn inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border font-mono text-xs font-semibold cursor-pointer ${likeBtnStyle}" title="Upvote for Spotlight Qualification">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="${game.liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2.3"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                <span>${game.likes}</span>
+              </button>
+
+              <button onclick="openPlaytestModal('${game.id}')" class="tactile-btn flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-espresso hover:bg-terracotta text-beigeBg font-display font-semibold text-xs sm:text-sm border border-espresso cursor-pointer">
+                <span>Playtest &amp; Feedback</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function setGenreFilter(genre) {
+      activeGenre = genre;
+      document.querySelectorAll('.genre-pill').forEach(btn => {
+        if (btn.dataset.genre === genre) {
+          btn.className = 'genre-pill px-4 py-2 rounded-full text-sm font-semibold border border-espresso bg-espresso text-beigeBg whitespace-nowrap cursor-pointer transition-colors';
+        } else {
+          btn.className = 'genre-pill px-4 py-2 rounded-full text-sm font-medium border border-clayBorder bg-sandstone text-espresso hover:border-espresso whitespace-nowrap cursor-pointer transition-colors';
+        }
+      });
+      renderGames();
+    }
+
+    function filterGames() {
+      renderGames();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      setGenreFilter('All');
+    }
+
+    function toggleLikeGame(gameId) {
+      const game = indieGames.find(g => g.id === gameId);
+      if (!game) return;
+      game.liked = !game.liked;
+      game.likes += game.liked ? 1 : -1;
+      renderGames();
+      if (game.liked) {
+        showToast(`Upvoted "${game.title}"! (${game.likes} total votes)`);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // 4. COMMUNITY SPOTLIGHT VOTING LOGIC
+    // ---------------------------------------------------------
+    function renderSpotlight() {
+      const grid = document.getElementById('spotlightGrid');
+      const totalVotes = spotlightFinalists.reduce((acc, item) => acc + item.votes, 0);
+      document.getElementById('totalSpotlightVotes').textContent = `Total Votes: ${totalVotes.toLocaleString()}`;
+
+      grid.innerHTML = spotlightFinalists.map((item, idx) => {
+        const pct = ((item.votes / totalVotes) * 100).toFixed(1);
+        const isVoted = userVotedSpotlightId === item.id;
+
+        return `
+          <div class="bg-beigeBg rounded-3xl p-6 border-2 ${isVoted ? 'border-terracotta shadow-tactileTerracotta' : 'border-espresso shadow-tactile'} flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-xs font-bold ${idx === 0 ? 'bg-goldLight text-espresso border border-warmGold' : 'bg-sandstone text-espresso border border-clayBorder'}">
+                  #${idx + 1} FINALIST
+                </span>
+                <span class="font-mono text-xs text-espressoLight">${item.genre}</span>
+              </div>
+
+              <h4 class="font-display font-bold text-2xl text-espresso">${item.title}</h4>
+              <p class="font-mono text-xs text-espressoLight mt-0.5">${item.dev}</p>
+              <p class="text-xs font-medium text-sage mt-3 bg-sageLight/70 px-3 py-2 rounded-xl border border-sage/30">
+                ${item.hook}
+              </p>
+            </div>
+
+            <div class="mt-6 space-y-3">
+              <div>
+                <div class="flex justify-between text-xs font-mono font-semibold mb-1.5">
+                  <span>${item.votes.toLocaleString()} votes</span>
+                  <span class="text-espresso">${pct}%</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-sandstone border border-clayBorder overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${item.accent};"></div>
+                </div>
+              </div>
+
+              <button onclick="castSpotlightVote('${item.id}')" class="tactile-btn w-full py-3 rounded-xl font-display font-semibold text-sm border-2 border-espresso cursor-pointer ${isVoted ? 'bg-sage text-white' : 'bg-sandstone hover:bg-espresso hover:text-beigeBg text-espresso'}">
+                ${isVoted ? '✓ Your Spotlight Vote Cast' : 'Cast Community Vote'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function castSpotlightVote(finalistId) {
+      if (userVotedSpotlightId === finalistId) {
+        showToast('You already cast your Spotlight vote for this finalist!');
+        return;
+      }
+      // Remove previous vote if switching
+      if (userVotedSpotlightId) {
+        const prev = spotlightFinalists.find(f => f.id === userVotedSpotlightId);
+        if (prev) prev.votes -= 1;
+      }
+      const chosen = spotlightFinalists.find(f => f.id === finalistId);
+      if (chosen) {
+        chosen.votes += 1;
+        userVotedSpotlightId = finalistId;
+        renderSpotlight();
+        showToast(`Vote recorded for "${chosen.title}"! Helping them win Steam & iOS sponsorship.`);
+      }
+    }
+
+    // Countdown Timer for Spotlight Event
+    function startSpotlightCountdown() {
+      let totalSeconds = (2 * 86400) + (8 * 3600) + (36 * 60) + 45;
+      setInterval(() => {
+        if (totalSeconds <= 0) return;
+        totalSeconds--;
+        const d = Math.floor(totalSeconds / 86400);
+        const h = Math.floor((totalSeconds % 86400) / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+        document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+        document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+        document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
+        document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+      }, 1000);
+    }
+
+    // ---------------------------------------------------------
+    // 5. PLAYTEST MODAL & MINI BROWSER SANDBOX
+    // ---------------------------------------------------------
+    let demoAnimId = null;
+    let demoRunning = false;
+    let demoScore = 0;
+
+    function openPlaytestModal(gameId) {
+      const game = indieGames.find(g => g.id === gameId);
+      if (!game) return;
+      activePlaytestGameId = gameId;
+
+      document.getElementById('ptModalGenre').textContent = `${game.genre} • ${game.status}`;
+      document.getElementById('ptModalTitle').textContent = game.title;
+      document.getElementById('ptModalDev').textContent = `by ${game.dev}`;
+      document.getElementById('ptModalTiktok').textContent = `TikTok: ${game.tiktok || '@beigestudio'}`;
+      document.getElementById('ptModalPitch').textContent = game.pitch;
+      document.getElementById('ptModalExternalLink').href = game.buildUrl || '#discover';
+
+      renderFeedbackList(game);
+
+      // Reset mini-demo overlay
+      stopMiniDemo();
+      document.getElementById('demoOverlay').classList.remove('hidden');
+      demoScore = 0;
+      document.getElementById('demoScoreDisplay').textContent = 'Orbs Tested: 0';
+
+      const modal = document.getElementById('playtestModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePlaytestModal() {
+      stopMiniDemo();
+      const modal = document.getElementById('playtestModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderFeedbackList(game) {
+      const list = document.getElementById('fbList');
+      document.getElementById('fbCountBadge').textContent = `${game.feedback.length} notes`;
+      list.innerHTML = game.feedback.map(fb => `
+        <div class="bg-sandstone p-3 rounded-xl border border-clayBorder text-xs space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-mono font-semibold text-espresso">${fb.author}</span>
+            <span class="px-2 py-0.5 rounded-full bg-beigeBg border border-clayBorder text-[10px] font-mono text-sage">${fb.tag}</span>
+          </div>
+          <p class="text-espressoLight leading-relaxed">${fb.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function submitPlaytestFeedback(event) {
+      event.preventDefault();
+      const game = indieGames.find(g => g.id === activePlaytestGameId);
+      if (!game) return;
+
+      const tag = document.getElementById('fbCategory').value;
+      let author = document.getElementById('fbAuthor').value.trim();
+      if (!author.startsWith('@')) author = '@' + author;
+      const text = document.getElementById('fbText').value.trim();
+
+      game.feedback.unshift({ author, tag, text });
+      game.testers += 1;
+
+      renderFeedbackList(game);
+      renderGames();
+      event.target.reset();
+      showToast(`Playtest report sent to ${game.dev}!`);
+    }
+
+    // Playable Mini Canvas Demo inside Modal
+    function startMiniDemo() {
+      document.getElementById('demoOverlay').classList.add('hidden');
+      const canvas = document.getElementById('miniDemoCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+
+      demoRunning = true;
+      let player = { x: canvas.width / 2, y: canvas.height / 2, r: 10, pulse: 0 };
+      let orbs = Array.from({ length: 6 }, () => ({
+        x: 30 + Math.random() * (canvas.width - 60),
+        y: 30 + Math.random() * (canvas.height - 60),
+        r: 7
+      }));
+
+      const updatePointer = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        player.x = clientX - rect.left;
+        player.y = clientY - rect.top;
+      };
+
+      canvas.onmousemove = (e) => updatePointer(e.clientX, e.clientY);
+      canvas.ontouchmove = (e) => {
+        if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      };
+      canvas.onclick = () => { player.pulse = 24; };
+
+      function loop() {
+        if (!demoRunning) return;
+        ctx.fillStyle = '#161412';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Subtle grid
+        ctx.strokeStyle = 'rgba(221, 214, 202, 0.08)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < canvas.width; x += 32) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += 32) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+        }
+
+        // Draw & collect orbs
+        orbs.forEach(orb => {
+          const dist = Math.hypot(player.x - orb.x, player.y - orb.y);
+          if (dist < player.r + orb.r + (player.pulse > 0 ? 12 : 0)) {
+            demoScore++;
+            document.getElementById('demoScoreDisplay').textContent = `Orbs Tested: ${demoScore}`;
+            orb.x = 25 + Math.random() * (canvas.width - 50);
+            orb.y = 25 + Math.random() * (canvas.height - 50);
+          }
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#D99B26';
+          ctx.fill();
+        });
+
+        // Pulse ring
+        if (player.pulse > 0) {
+          ctx.beginPath();
+          ctx.arc(player.x, player.y, player.r + (26 - player.pulse) * 1.4, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(224, 90, 43, 0.7)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          player.pulse--;
+        }
+
+        // Player spark
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#E05A2B';
+        ctx.fill();
+        ctx.strokeStyle = '#F7F4EF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        demoAnimId = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    function stopMiniDemo() {
+      demoRunning = false;
+      if (demoAnimId) cancelAnimationFrame(demoAnimId);
+    }
+
+    // ---------------------------------------------------------
+    // 6. SUBMIT NEW GAME MODAL
+    // ---------------------------------------------------------
+    function openSubmitModal() {
+      const modal = document.getElementById('submitModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSubmitModal() {
+      const modal = document.getElementById('submitModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleNewGameSubmit(event) {
+      event.preventDefault();
+      const title = document.getElementById('newGameTitle').value.trim();
+      let dev = document.getElementById('newGameDev').value.trim();
+      if (!dev.startsWith('@')) dev = '@' + dev;
+      const genre = document.getElementById('newGameGenre').value;
+      const status = document.getElementById('newGameStatus').value;
+      const pitch = document.getElementById('newGamePitch').value.trim();
+      const buildUrl = document.getElementById('newGameLink').value.trim() || 'https://itch.io';
+      const tiktok = document.getElementById('newGameTiktok').value.trim() || dev;
+
+      const themes = ['terracotta', 'sage', 'gold', 'clay', 'espresso'];
+      const randomTheme = themes[Math.floor(Math.random() * themes.length)];
+
+      const newGame = {
+        id: 'game-' + Date.now(),
+        title,
+        dev,
+        genre,
+        status,
+        likes: 1,
+        liked: true,
+        testers: 1,
+        tiktok,
+        buildUrl,
+        artTheme: randomTheme,
+        pitch,
+        feedback: [
+          { author: '@beigestudio_bot', tag: 'UI/UX Polish', text: 'Build verified and listed in the live playtest catalog! Share your link to gather votes.' }
+        ]
+      };
+
+      indieGames.unshift(newGame);
+      setGenreFilter('All');
+      document.getElementById('statBuildsCount').textContent = `${420 + indieGames.length}+`;
+
+      closeSubmitModal();
+      event.target.reset();
+      showToast(`"${title}" is now live in the Playtest Hub!`);
+      document.getElementById('discover').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ---------------------------------------------------------
+    // 7. TIKTOK CAMPAIGN REACH ESTIMATOR
+    // ---------------------------------------------------------
+    function setHookTier(multiplier, btnEl) {
+      hookMultiplier = multiplier;
+      document.querySelectorAll('.hook-tier-btn').forEach(b => {
+        b.className = 'hook-tier-btn py-2 px-3 rounded-xl border border-clayBorder bg-beigeBg text-xs font-semibold text-espresso cursor-pointer';
+      });
+      btnEl.className = 'hook-tier-btn py-2 px-3 rounded-xl border-2 border-espresso bg-espresso text-beigeBg text-xs font-semibold cursor-pointer';
+      updateReachEstimator();
+    }
+
+    function updateReachEstimator() {
+      const clips = parseInt(document.getElementById('clipsSlider').value, 10);
+      document.getElementById('clipsLabel').textContent = `${clips} clips / week`;
+
+      const monthlyClips = clips * 4;
+      const rawViews = Math.round(monthlyClips * 9100 * hookMultiplier);
+      const testers = Math.round(rawViews * 0.0058);
+      const wishlists = Math.round(rawViews * 0.02);
+
+      document.getElementById('estViews').textContent = rawViews >= 1000000
+        ? (rawViews / 1000000).toFixed(2) + 'M'
+        : Math.round(rawViews / 1000) + 'K';
+      document.getElementById('estTesters').textContent = testers.toLocaleString();
+      document.getElementById('estWishlists').textContent = wishlists.toLocaleString();
+    }
+
+    // ---------------------------------------------------------
+    // 8. UTILITIES: MOBILE NAV, NEWSLETTER & TOASTS
+    // ---------------------------------------------------------
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('hidden');
+    }
+
+    function handleNewsletterSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('newsletterEmail').value;
+      event.target.reset();
+      showToast(`Subscribed ${email} to Friday Playtest Drops!`);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-espresso text-beigeBg px-4 py-3 rounded-2xl border-2 border-warmGold shadow-tactile text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-warmGold shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Initialize everything on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGames();
+      renderSpotlight();
+      startSpotlightCountdown();
+      updateReachEstimator();
+    });
+  </script>
+</body>
+</html>
